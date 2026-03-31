@@ -1,0 +1,28 @@
+.priorite-badge {
+    display: inline-block;
+    padding: 0.25em 0.6em;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 4px;
+    line-height: 1;
+}
+
+.priorite-basse {
+    background-color: #e2e8f0;
+    color: #475569;
+}
+
+.priorite-moyenne {
+    background-color: #dbeafe;
+    color: #1d4ed8;
+}
+
+.priorite-haute {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.priorite-critique {
+    background-color: #fecaca;
+    color: #991b1b;
+}

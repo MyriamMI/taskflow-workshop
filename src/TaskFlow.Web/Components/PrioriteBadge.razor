@@ -1,0 +1,34 @@
+@*
+    Composant reutilisable : Badge de priorite
+    Demontre : [Parameter], switch expression, CSS dynamique
+*@
+
+<span class="priorite-badge @CssClass">
+    @Icone @Priorite
+</span>
+
+@code {
+    /// <summary>
+    /// Priorite a afficher (parametre obligatoire)
+    /// </summary>
+    [Parameter, EditorRequired]
+    public PrioriteEnum Priorite { get; set; }
+
+    private string CssClass => Priorite switch
+    {
+        PrioriteEnum.Basse => "priorite-basse",
+        PrioriteEnum.Moyenne => "priorite-moyenne",
+        PrioriteEnum.Haute => "priorite-haute",
+        PrioriteEnum.Critique => "priorite-critique",
+        _ => ""
+    };
+
+    private string Icone => Priorite switch
+    {
+        PrioriteEnum.Basse => "▽",
+        PrioriteEnum.Moyenne => "▷",
+        PrioriteEnum.Haute => "△",
+        PrioriteEnum.Critique => "◆",
+        _ => ""
+    };
+}

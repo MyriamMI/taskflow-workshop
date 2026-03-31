@@ -1,0 +1,110 @@
+.task-card {
+    background: white;
+    border-radius: 10px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    transition: transform 0.15s, box-shadow 0.15s;
+    overflow: hidden;
+}
+
+.task-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.task-completed {
+    opacity: 0.7;
+    border-left: 4px solid #10b981;
+}
+
+.task-overdue {
+    border-left: 4px solid #ef4444;
+}
+
+.task-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    background: #f8fafc;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.task-card-body {
+    padding: 1rem;
+}
+
+.task-title {
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.task-description {
+    color: #64748b;
+    font-size: 0.85rem;
+    margin: 0 0 0.75rem 0;
+    line-height: 1.4;
+}
+
+.task-meta {
+    display: flex;
+    gap: 0.75rem;
+    font-size: 0.8rem;
+    color: #94a3b8;
+    margin-bottom: 0.5rem;
+}
+
+.task-category {
+    background: #f1f5f9;
+    padding: 0.15em 0.5em;
+    border-radius: 3px;
+}
+
+.task-date {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.task-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin-top: 0.5rem;
+}
+
+.task-tag {
+    background: #f1f5f9;
+    color: #475569;
+    padding: 0.15em 0.4em;
+    border-radius: 3px;
+    font-size: 0.75rem;
+}
+
+.task-card-actions {
+    display: flex;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid #f1f5f9;
+}
+
+.btn-action {
+    padding: 0.3rem 0.7rem;
+    font-size: 0.8rem;
+    border-radius: 5px;
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: all 0.15s;
+    font-weight: 500;
+}
+
+.btn-complete { background: #10b981; color: white; }
+.btn-complete:hover { background: #059669; }
+.btn-reopen { background: transparent; color: #64748b; border-color: #cbd5e1; }
+.btn-reopen:hover { background: #f8fafc; }
+.btn-delete { background: transparent; color: #ef4444; border-color: #fca5a5; }
+.btn-delete:hover { background: #fef2f2; }
+
+.text-danger { color: #ef4444 !important; }

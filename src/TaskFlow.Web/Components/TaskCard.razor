@@ -1,0 +1,100 @@
+@*
+    Composant reutilisable : Carte de tache
+    Demontre : [Parameter], EventCallback, composants enfants, CSS isolation
+*@
+
+<div class="task-card @(Tache.EstTerminee ? "task-completed" : "") @(Tache.EstEnRetard ? "task-overdue" : "")">
+    <div class="task-card-header">
+        <StatutBadge Tache="Tache" />
+        <PrioriteBadge Priorite="Tache.Priorite" />
+    </div>
+
+    <div class="task-card-body">
+        <h4 class="task-title">@Tache.Titre</h4>
+
+        @if (!string.IsNullOrEmpty(Tache.Description))
+        {
+            <p class="task-description">@Tache.Description</p>
+        }
+
+        <div class="task-meta">
+            @if (Tache.Categorie != null)
+            {
+                <span class="task-category">@Tache.Categorie.Nom</span>
+            }
+            @if (Tache.DateEcheance.HasValue)
+            {
+                <span class="task-date @(Tache.EstEnRetard ? "text-danger" : "")">
+                    @Tache.DateEcheance.Value.ToString("dd/MM/yyyy")
+                    @if (Tache.JoursRestants.HasValue && !Tache.EstTerminee)
+                    {
+                        <small>(@FormatJoursRestants(Tache.JoursRestants.Value))</small>
+                    }
+                </span>
+            }
+        </div>
+
+        @if (Tache.Tags.Any())
+        {
+            <div class="task-tags">
+                @foreach (var tag in Tache.Tags)
+                {
+                    <span class="task-tag">#@tag.Nom</span>
+                }
+            </div>
+        }
+    </div>
+
+    <div class="task-card-actions">
+        @if (!Tache.EstTerminee)
+        {
+            <button class="btn-action btn-complete" @onclick="() => OnTerminer.InvokeAsync(Tache.Id)">
+                Terminer
+            </button>
+        }
+        else
+        {
+            <button class="btn-action btn-reopen" @onclick="() => OnReouvrir.InvokeAsync(Tache.Id)">
+                Reouvrir
+            </button>
+        }
+        <button class="btn-action btn-delete" @onclick="() => OnSupprimer.InvokeAsync(Tache.Id)">
+            Supprimer
+        </button>
+    </div>
+</div>
+
+@code {
+    /// <summary>
+    /// La tache a afficher
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Tache Tache { get; set; } = default!;
+
+    /// <summary>
+    /// Evenement declenche quand on clique sur "Terminer"
+    /// Demontre : EventCallback avec parametre
+    /// </summary>
+    [Parameter]
+    public EventCallback<int> OnTerminer { get; set; }
+
+    /// <summary>
+    /// Evenement declenche quand on clique sur "Reouvrir"
+    /// </summary>
+    [Parameter]
+    public EventCallback<int> OnReouvrir { get; set; }
+
+    /// <summary>
+    /// Evenement declenche quand on clique sur "Supprimer"
+    /// </summary>
+    [Parameter]
+    public EventCallback<int> OnSupprimer { get; set; }
+
+    private string FormatJoursRestants(int jours)
+    {
+        if (jours < 0) return $"{Math.Abs(jours)}j de retard";
+        if (jours == 0) return "aujourd'hui";
+        if (jours == 1) return "demain";
+        return $"{jours}j restants";
+    }
+}

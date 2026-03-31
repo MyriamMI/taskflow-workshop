@@ -1,0 +1,26 @@
+@*
+    Composant reutilisable : Badge de statut
+    Demontre : [Parameter], rendu conditionnel
+*@
+
+@if (Tache.EstTerminee)
+{
+    <span class="statut-badge statut-terminee">Terminee</span>
+}
+else if (Tache.EstEnRetard)
+{
+    <span class="statut-badge statut-retard">En retard</span>
+}
+else if (Tache.EstProche)
+{
+    <span class="statut-badge statut-proche">Bientot</span>
+}
+else
+{
+    <span class="statut-badge statut-encours">En cours</span>
+}
+
+@code {
+    [Parameter, EditorRequired]
+    public Tache Tache { get; set; } = default!;
+}

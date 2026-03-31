@@ -1,0 +1,167 @@
+@page "/"
+@rendermode InteractiveServer
+@inject GestionnaireTaches Gestionnaire
+
+<PageTitle>TaskFlow Pro - Accueil</PageTitle>
+
+<h1>Bienvenue sur TaskFlow Pro</h1>
+<p class="lead">Votre application de gestion de taches collaborative</p>
+
+<div class="dashboard">
+    <div class="stat-card stat-total">
+        <div class="stat-number">@totalTaches</div>
+        <div class="stat-label">Taches au total</div>
+    </div>
+    <div class="stat-card stat-encours">
+        <div class="stat-number">@tachesEnCours</div>
+        <div class="stat-label">En cours</div>
+    </div>
+    <div class="stat-card stat-terminees">
+        <div class="stat-number">@tachesTerminees</div>
+        <div class="stat-label">Terminees</div>
+    </div>
+    <div class="stat-card stat-retard">
+        <div class="stat-number">@tachesEnRetard</div>
+        <div class="stat-label">En retard</div>
+    </div>
+</div>
+
+@if (tachesRecentes.Any())
+{
+    <h2>Taches recentes</h2>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Statut</th>
+                    <th>Titre</th>
+                    <th>Priorite</th>
+                    <th>Echeance</th>
+                    <th>Categorie</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var tache in tachesRecentes)
+                {
+                    <tr class="@(tache.EstEnRetard ? "row-retard" : tache.EstTerminee ? "row-terminee" : "")">
+                        <td>
+                            @if (tache.EstTerminee)
+                            {
+                                <span class="badge bg-success">Terminee</span>
+                            }
+                            else if (tache.EstEnRetard)
+                            {
+                                <span class="badge bg-danger">En retard</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-primary">En cours</span>
+                            }
+                        </td>
+                        <td>@tache.Titre</td>
+                        <td>
+                            <span class="badge @GetPrioriteCss(tache.Priorite)">
+                                @tache.Priorite
+                            </span>
+                        </td>
+                        <td>@(tache.DateEcheance?.ToString("dd/MM/yyyy") ?? "-")</td>
+                        <td>@(tache.Categorie?.Nom ?? "-")</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="alert alert-info mt-4">
+        <strong>Aucune tache pour le moment.</strong>
+        Rendez-vous sur la page <a href="taches">Taches</a> pour en ajouter.
+    </div>
+}
+
+@code {
+    private int totalTaches;
+    private int tachesEnCours;
+    private int tachesTerminees;
+    private int tachesEnRetard;
+    private List<Tache> tachesRecentes = new();
+
+    protected override void OnInitialized()
+    {
+        // Initialiser des donnees de demonstration si vide
+        if (Gestionnaire.CompterTaches() == 0)
+        {
+            InitialiserDonneesDemonstration();
+        }
+
+        ChargerStatistiques();
+    }
+
+    private void ChargerStatistiques()
+    {
+        totalTaches = Gestionnaire.CompterTaches();
+        tachesEnCours = Gestionnaire.CompterTachesEnCours();
+        tachesTerminees = Gestionnaire.CompterTachesTerminees();
+        tachesEnRetard = Gestionnaire.ObtenirTachesEnRetard().Count;
+
+        // Les 5 taches les plus recentes
+        tachesRecentes = Gestionnaire.ObtenirToutesLesTaches()
+            .OrderByDescending(t => t.DateCreation)
+            .Take(5)
+            .ToList();
+    }
+
+    private string GetPrioriteCss(PrioriteEnum priorite) => priorite switch
+    {
+        PrioriteEnum.Basse => "bg-secondary",
+        PrioriteEnum.Moyenne => "bg-info",
+        PrioriteEnum.Haute => "bg-warning",
+        PrioriteEnum.Critique => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    private void InitialiserDonneesDemonstration()
+    {
+        Gestionnaire.AjouterTache(new Tache("Apprendre Blazor")
+        {
+            Description = "Suivre le workshop Blazor Full Stack",
+            Priorite = PrioriteEnum.Haute,
+            Categorie = new Categorie("Formation"),
+            DateEcheance = DateTime.Now.AddDays(7),
+            Tags = new List<Tag> { new Tag("web"), new Tag("blazor") }
+        });
+
+        Gestionnaire.AjouterTache(new Tache("Reviser C#")
+        {
+            Description = "Revoir les concepts POO et LINQ",
+            Priorite = PrioriteEnum.Moyenne,
+            Categorie = new Categorie("Formation"),
+            DateEcheance = DateTime.Now.AddDays(3)
+        });
+
+        Gestionnaire.AjouterTache(new Tache("Projet fil rouge")
+        {
+            Description = "Commencer le projet TaskFlow",
+            Priorite = PrioriteEnum.Critique,
+            Categorie = new Categorie("Projet"),
+            DateEcheance = DateTime.Now.AddDays(-2)
+        });
+
+        var tache4 = Gestionnaire.AjouterTache(new Tache("Lire documentation .NET")
+        {
+            Description = "Documentation officielle Microsoft",
+            Priorite = PrioriteEnum.Basse,
+            Categorie = new Categorie("Veille")
+        });
+        Gestionnaire.TerminerTache(tache4.Id);
+
+        Gestionnaire.AjouterTache(new Tache("Configurer l'environnement")
+        {
+            Description = "Installer VS Code et les extensions",
+            Priorite = PrioriteEnum.Haute,
+            Categorie = new Categorie("Setup"),
+            DateEcheance = DateTime.Now.AddDays(1)
+        });
+    }
+}
