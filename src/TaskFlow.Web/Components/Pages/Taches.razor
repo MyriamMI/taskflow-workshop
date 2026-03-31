@@ -1,0 +1,39 @@
+@page "/taches"
+@rendermode InteractiveServer
+<PageTitle>Mes Taches</PageTitle>
+<h2>Mes Taches</h2>
+<div class="mb-3 d-flex gap-2">
+    <input @bind="nouveauTitre" class="form-control" placeholder="Nouvelle tache..." />
+    <button @onclick="AjouterTache" class="btn btn-success">Ajouter</button>
+</div>
+@if (taches.Count == 0)
+{
+    <div class="alert alert-info">Aucune tache pour le moment.</div>
+}
+else
+{
+    <ul class="list-group">
+        @foreach (var tache in taches)
+        {
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>@tache</span>
+                <button @onclick="() => Supprimer(tache)" class="btn btn-danger btn-sm">X</button>
+            </li>
+        }
+    </ul>
+}
+@code {
+    private List<string> taches = new() { "Configurer le projet", "Creer les pages" };
+    private string nouveauTitre = string.Empty;
+
+    private void AjouterTache()
+    {
+        if (!string.IsNullOrWhiteSpace(nouveauTitre))
+        {
+            taches.Add(nouveauTitre);
+            nouveauTitre = string.Empty;
+        }
+    }
+
+    private void Supprimer(string tache) => taches.Remove(tache);
+}

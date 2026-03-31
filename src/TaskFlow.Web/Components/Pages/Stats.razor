@@ -1,0 +1,17 @@
+@page "/stats"
+@rendermode InteractiveServer
+<PageTitle>Statistiques</PageTitle>
+<h2>Statistiques</h2>
+<div class="row">
+    <div class="col-md-4">
+        <div class="card text-bg-primary mb-3">
+            <div class="card-body text-center">
+                <h3>@total</h3>
+                <p>Total taches</p>
+            </div>
+        </div>
+    </div>
+</div>
+@code {
+    private int total = 5;
+}
