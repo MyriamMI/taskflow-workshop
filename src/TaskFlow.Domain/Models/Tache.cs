@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel.DataAnnotations;
 using TaskFlow.Domain.Enums;
 
 namespace TaskFlow.Domain.Models
@@ -17,11 +18,14 @@ namespace TaskFlow.Domain.Models
         /// <summary>
         /// Titre de la tâche
         /// </summary>
+        [Required(ErrorMessage = "Le titre est obligatoire")]
+        [StringLength(100, MinimumLength = 3, ErrorMessage = "Le titre doit contenir entre 3 et 100 caracteres")]
         public string Titre { get; set; }
 
         /// <summary>
         /// Description détaillée de la tâche
         /// </summary>
+        [StringLength(500, ErrorMessage = "La description ne peut pas depasser 500 caracteres")]
         public string? Description { get; set; }
 
         /// <summary>

@@ -5,13 +5,15 @@ using System.Linq;
 using System.Text;
 using System.Text.Json;
 using TaskFlow.Domain.Models;
+using TaskFlow.Services.Interfaces;
 
 namespace TaskFlow.Services
 {
     /// <summary>
     /// Service d'export et d'import des données
+    /// Implémente IExportService pour l'injection de dépendances
     /// </summary>
-    public class ExportService
+    public class ExportService : IExportService
     {
         /// <summary>
         /// Exporte les tâches au format JSON

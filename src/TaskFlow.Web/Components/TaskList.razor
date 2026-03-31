@@ -1,0 +1,38 @@
+@*
+    Composant reutilisable : Liste de taches en mode grille de cartes
+    Demontre : [Parameter] avec collection, EventCallback propagation, rendu de liste
+*@
+
+@if (!Taches.Any())
+{
+    <div class="empty-state">
+        <p>Aucune tache a afficher.</p>
+    </div>
+}
+else
+{
+    <div class="task-grid">
+        @foreach (var tache in Taches)
+        {
+            <TaskCard Tache="tache"
+                      OnTerminer="OnTerminer"
+                      OnReouvrir="OnReouvrir"
+                      OnSupprimer="OnSupprimer" />
+        }
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// Liste des taches a afficher
+    /// </summary>
+    [Parameter, EditorRequired]
+    public List<Tache> Taches { get; set; } = new();
+
+    /// <summary>
+    /// Evenements propagees depuis les TaskCard enfants
+    /// </summary>
+    [Parameter] public EventCallback<int> OnTerminer { get; set; }
+    [Parameter] public EventCallback<int> OnReouvrir { get; set; }
+    [Parameter] public EventCallback<int> OnSupprimer { get; set; }
+}
