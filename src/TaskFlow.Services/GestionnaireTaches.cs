@@ -3,13 +3,15 @@ using System.Collections.Generic;
 using System.Linq;
 using TaskFlow.Domain.Models;
 using TaskFlow.Domain.Enums;
+using TaskFlow.Services.Interfaces;
 
 namespace TaskFlow.Services
 {
     /// <summary>
     /// Service de gestion des tâches (CRUD + recherche + statistiques)
+    /// Implémente ITacheService pour l'injection de dépendances
     /// </summary>
-    public class GestionnaireTaches
+    public class GestionnaireTaches : ITacheService
     {
         private readonly List<Tache> _taches;
         private int _prochainId;
