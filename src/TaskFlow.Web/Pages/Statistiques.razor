@@ -1,0 +1,152 @@
+@page "/statistiques"
+@rendermode InteractiveServer
+@inject GestionnaireTaches Gestionnaire
+
+<PageTitle>TaskFlow Pro - Statistiques</PageTitle>
+
+<h1>Statistiques</h1>
+
+<div class="dashboard">
+    <div class="stat-card stat-total">
+        <div class="stat-number">@total</div>
+        <div class="stat-label">Total</div>
+    </div>
+    <div class="stat-card stat-encours">
+        <div class="stat-number">@enCours</div>
+        <div class="stat-label">En cours</div>
+    </div>
+    <div class="stat-card stat-terminees">
+        <div class="stat-number">@terminees</div>
+        <div class="stat-label">Terminees</div>
+    </div>
+    <div class="stat-card stat-retard">
+        <div class="stat-number">@enRetard</div>
+        <div class="stat-label">En retard</div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Taux de completion</h5>
+            </div>
+            <div class="card-body">
+                <div class="progress-container">
+                    <div class="progress" style="height: 30px;">
+                        <div class="progress-bar bg-success" role="progressbar"
+                             style="width: @pourcentage.ToString("F0")%"
+                             aria-valuenow="@pourcentage" aria-valuemin="0" aria-valuemax="100">
+                            @pourcentage.ToString("F1")%
+                        </div>
+                    </div>
+                </div>
+                <p class="mt-2 text-muted">@terminees sur @total tache(s) completee(s)</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Repartition par priorite</h5>
+            </div>
+            <div class="card-body">
+                @foreach (var kvp in repartitionPriorite.OrderByDescending(k => k.Key))
+                {
+                    var pct = total > 0 ? (double)kvp.Value / total * 100 : 0;
+                    <div class="mb-2">
+                        <div class="d-flex justify-content-between">
+                            <span class="badge @GetPrioriteCss(kvp.Key)">@kvp.Key</span>
+                            <span>@kvp.Value tache(s)</span>
+                        </div>
+                        <div class="progress mt-1" style="height: 8px;">
+                            <div class="progress-bar @GetPrioriteCss(kvp.Key)" style="width: @pct%"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Repartition par categorie</h5>
+            </div>
+            <div class="card-body">
+                @if (repartitionCategorie.Any())
+                {
+                    @foreach (var kvp in repartitionCategorie.OrderByDescending(k => k.Value))
+                    {
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>@kvp.Key</span>
+                            <span class="badge bg-primary">@kvp.Value</span>
+                        </div>
+                    }
+                }
+                else
+                {
+                    <p class="text-muted">Aucune categorie definie</p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5>Tags populaires</h5>
+            </div>
+            <div class="card-body">
+                @if (tagsFrequence.Any())
+                {
+                    <div class="tags-cloud">
+                        @foreach (var kvp in tagsFrequence.OrderByDescending(k => k.Value))
+                        {
+                            <span class="badge bg-light text-dark me-1 mb-1">#@kvp.Key (@kvp.Value)</span>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">Aucun tag utilise</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private int total;
+    private int enCours;
+    private int terminees;
+    private int enRetard;
+    private double pourcentage;
+    private Dictionary<PrioriteEnum, int> repartitionPriorite = new();
+    private Dictionary<string, int> repartitionCategorie = new();
+    private Dictionary<string, int> tagsFrequence = new();
+
+    protected override void OnInitialized()
+    {
+        total = Gestionnaire.CompterTaches();
+        enCours = Gestionnaire.CompterTachesEnCours();
+        terminees = Gestionnaire.CompterTachesTerminees();
+        enRetard = Gestionnaire.ObtenirTachesEnRetard().Count;
+        pourcentage = Gestionnaire.CalculerPourcentageTerminees();
+        repartitionPriorite = Gestionnaire.ObtenirRepartitionParPriorite();
+        repartitionCategorie = Gestionnaire.ObtenirRepartitionParCategorie();
+        tagsFrequence = Gestionnaire.ObtenirTagsAvecFrequence();
+    }
+
+    private string GetPrioriteCss(PrioriteEnum priorite) => priorite switch
+    {
+        PrioriteEnum.Basse => "bg-secondary",
+        PrioriteEnum.Moyenne => "bg-info",
+        PrioriteEnum.Haute => "bg-warning",
+        PrioriteEnum.Critique => "bg-danger",
+        _ => "bg-secondary"
+    };
+}

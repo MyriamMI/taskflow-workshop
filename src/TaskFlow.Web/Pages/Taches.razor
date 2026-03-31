@@ -1,0 +1,219 @@
+@page "/taches"
+@rendermode InteractiveServer
+@inject GestionnaireTaches Gestionnaire
+
+<PageTitle>TaskFlow Pro - Taches</PageTitle>
+
+<h1>Gestion des Taches</h1>
+
+<div class="toolbar">
+    <div class="search-box">
+        <input type="text" class="form-control" placeholder="Rechercher une tache..."
+               @bind="rechercheTexte" @bind:event="oninput" />
+    </div>
+    <div class="filter-box">
+        <select class="form-select" @bind="filtreStatut">
+            <option value="tous">Tous les statuts</option>
+            <option value="encours">En cours</option>
+            <option value="terminees">Terminees</option>
+            <option value="retard">En retard</option>
+        </select>
+    </div>
+    <div class="filter-box">
+        <select class="form-select" @bind="filtrePriorite">
+            <option value="">Toutes priorites</option>
+            <option value="Basse">Basse</option>
+            <option value="Moyenne">Moyenne</option>
+            <option value="Haute">Haute</option>
+            <option value="Critique">Critique</option>
+        </select>
+    </div>
+</div>
+
+@if (!tachesFiltrees.Any())
+{
+    <div class="alert alert-info mt-3">
+        Aucune tache ne correspond aux criteres de recherche.
+    </div>
+}
+else
+{
+    <div class="task-count">@tachesFiltrees.Count tache(s) trouvee(s)</div>
+
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Statut</th>
+                    <th>Titre</th>
+                    <th>Priorite</th>
+                    <th>Categorie</th>
+                    <th>Echeance</th>
+                    <th>Tags</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var tache in tachesFiltrees)
+                {
+                    <tr class="@GetRowCss(tache)">
+                        <td>@tache.Id</td>
+                        <td>
+                            @if (tache.EstTerminee)
+                            {
+                                <span class="badge bg-success">Terminee</span>
+                            }
+                            else if (tache.EstEnRetard)
+                            {
+                                <span class="badge bg-danger">En retard</span>
+                            }
+                            else if (tache.EstProche)
+                            {
+                                <span class="badge bg-warning">Bientot</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-primary">En cours</span>
+                            }
+                        </td>
+                        <td>
+                            <strong>@tache.Titre</strong>
+                            @if (!string.IsNullOrEmpty(tache.Description))
+                            {
+                                <br /><small class="text-muted">@tache.Description</small>
+                            }
+                        </td>
+                        <td>
+                            <span class="badge @GetPrioriteCss(tache.Priorite)">@tache.Priorite</span>
+                        </td>
+                        <td>@(tache.Categorie?.Nom ?? "-")</td>
+                        <td>
+                            @if (tache.DateEcheance.HasValue)
+                            {
+                                <span class="@(tache.EstEnRetard ? "text-danger fw-bold" : "")">
+                                    @tache.DateEcheance.Value.ToString("dd/MM/yyyy")
+                                </span>
+                                @if (tache.JoursRestants.HasValue && !tache.EstTerminee)
+                                {
+                                    <br />
+                                    <small class="@(tache.JoursRestants < 0 ? "text-danger" : "text-muted")">
+                                        @if (tache.JoursRestants < 0)
+                                        {
+                                            @($"{Math.Abs(tache.JoursRestants.Value)}j de retard")
+                                        }
+                                        else
+                                        {
+                                            @($"{tache.JoursRestants}j restants")
+                                        }
+                                    </small>
+                                }
+                            }
+                            else
+                            {
+                                <span class="text-muted">-</span>
+                            }
+                        </td>
+                        <td>
+                            @foreach (var tag in tache.Tags)
+                            {
+                                <span class="badge bg-light text-dark me-1">#@tag.Nom</span>
+                            }
+                        </td>
+                        <td>
+                            @if (!tache.EstTerminee)
+                            {
+                                <button class="btn btn-sm btn-success" @onclick="() => TerminerTache(tache.Id)"
+                                        title="Marquer comme terminee">
+                                    Terminer
+                                </button>
+                            }
+                            else
+                            {
+                                <button class="btn btn-sm btn-outline-secondary" @onclick="() => ReouvrirTache(tache.Id)"
+                                        title="Reouvrir la tache">
+                                    Reouvrir
+                                </button>
+                            }
+                            <button class="btn btn-sm btn-outline-danger ms-1" @onclick="() => SupprimerTache(tache.Id)"
+                                    title="Supprimer">
+                                Suppr.
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}
+
+@code {
+    private string rechercheTexte = "";
+    private string filtreStatut = "tous";
+    private string filtrePriorite = "";
+
+    private List<Tache> tachesFiltrees => FiltrerTaches();
+
+    private List<Tache> FiltrerTaches()
+    {
+        var taches = Gestionnaire.ObtenirToutesLesTaches();
+
+        // Filtre par texte de recherche
+        if (!string.IsNullOrWhiteSpace(rechercheTexte))
+        {
+            taches = taches.Where(t =>
+                t.Titre.Contains(rechercheTexte, StringComparison.OrdinalIgnoreCase) ||
+                (t.Description?.Contains(rechercheTexte, StringComparison.OrdinalIgnoreCase) ?? false)
+            ).ToList();
+        }
+
+        // Filtre par statut
+        taches = filtreStatut switch
+        {
+            "encours" => taches.Where(t => !t.EstTerminee).ToList(),
+            "terminees" => taches.Where(t => t.EstTerminee).ToList(),
+            "retard" => taches.Where(t => t.EstEnRetard).ToList(),
+            _ => taches
+        };
+
+        // Filtre par priorite
+        if (!string.IsNullOrEmpty(filtrePriorite) && Enum.TryParse<PrioriteEnum>(filtrePriorite, out var priorite))
+        {
+            taches = taches.Where(t => t.Priorite == priorite).ToList();
+        }
+
+        return taches.OrderByDescending(t => t.Priorite).ThenBy(t => t.DateEcheance).ToList();
+    }
+
+    private void TerminerTache(int id)
+    {
+        Gestionnaire.TerminerTache(id);
+    }
+
+    private void ReouvrirTache(int id)
+    {
+        Gestionnaire.ReouvrirTache(id);
+    }
+
+    private void SupprimerTache(int id)
+    {
+        Gestionnaire.SupprimerTache(id);
+    }
+
+    private string GetPrioriteCss(PrioriteEnum priorite) => priorite switch
+    {
+        PrioriteEnum.Basse => "bg-secondary",
+        PrioriteEnum.Moyenne => "bg-info",
+        PrioriteEnum.Haute => "bg-warning",
+        PrioriteEnum.Critique => "bg-danger",
+        _ => "bg-secondary"
+    };
+
+    private string GetRowCss(Tache tache)
+    {
+        if (tache.EstTerminee) return "table-success opacity-75";
+        if (tache.EstEnRetard) return "table-danger";
+        if (tache.EstProche) return "table-warning";
+        return "";
+    }
+}
