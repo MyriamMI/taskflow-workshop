@@ -1,0 +1,55 @@
+@*
+    Composant reutilisable : Barre de recherche avec filtres
+    Demontre : @bind avec EventCallback, two-way binding custom
+*@
+
+<div class="search-bar">
+    <div class="search-input-group">
+        <input type="text" class="form-control" placeholder="Rechercher une tache..."
+               value="@Recherche" @oninput="OnRechercheChanged" />
+    </div>
+    <div class="search-filters">
+        <select class="form-select" value="@Statut" @onchange="OnStatutChanged">
+            <option value="tous">Tous les statuts</option>
+            <option value="encours">En cours</option>
+            <option value="terminees">Terminees</option>
+            <option value="retard">En retard</option>
+        </select>
+        <select class="form-select" value="@Priorite" @onchange="OnPrioriteChanged">
+            <option value="">Toutes priorites</option>
+            <option value="Basse">Basse</option>
+            <option value="Moyenne">Moyenne</option>
+            <option value="Haute">Haute</option>
+            <option value="Critique">Critique</option>
+        </select>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Recherche { get; set; } = "";
+    [Parameter] public EventCallback<string> RechercheChanged { get; set; }
+
+    [Parameter] public string Statut { get; set; } = "tous";
+    [Parameter] public EventCallback<string> StatutChanged { get; set; }
+
+    [Parameter] public string Priorite { get; set; } = "";
+    [Parameter] public EventCallback<string> PrioriteChanged { get; set; }
+
+    private async Task OnRechercheChanged(ChangeEventArgs e)
+    {
+        Recherche = e.Value?.ToString() ?? "";
+        await RechercheChanged.InvokeAsync(Recherche);
+    }
+
+    private async Task OnStatutChanged(ChangeEventArgs e)
+    {
+        Statut = e.Value?.ToString() ?? "tous";
+        await StatutChanged.InvokeAsync(Statut);
+    }
+
+    private async Task OnPrioriteChanged(ChangeEventArgs e)
+    {
+        Priorite = e.Value?.ToString() ?? "";
+        await PrioriteChanged.InvokeAsync(Priorite);
+    }
+}
