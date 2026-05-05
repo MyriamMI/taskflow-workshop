@@ -1,84 +1,34 @@
-@page "/connexion"
+﻿@page "/connexion"
 @rendermode InteractiveServer
+@inject HttpClient Http
+@inject NavigationManager Navigation
 
-<PageTitle>TaskFlow Pro - Connexion</PageTitle>
+<h2>Connexion</h2>
 
-<h1>Connexion</h1>
-
-<div class="auth-container">
-    <div class="auth-card">
-        <h2>Se connecter</h2>
-
-        @if (erreur != null)
-        {
-            <div class="alert alert-danger">@erreur</div>
-        }
-
-        <div class="form-group">
-            <label for="username">Nom d'utilisateur</label>
-            <input type="text" id="username" class="form-control" @bind="nomUtilisateur"
-                   placeholder="Entrez votre nom d'utilisateur" />
-        </div>
-
-        <div class="form-group">
-            <label for="password">Mot de passe</label>
-            <input type="password" id="password" class="form-control" @bind="motDePasse"
-                   placeholder="Entrez votre mot de passe" />
-        </div>
-
-        <button class="btn btn-primary" @onclick="SeConnecter" disabled="@enChargement">
-            @if (enChargement)
-            {
-                <span>Connexion en cours...</span>
-            }
-            else
-            {
-                <span>Se connecter</span>
-            }
-        </button>
-
-        <p class="auth-link">
-            Pas encore de compte ? <a href="inscription">S'inscrire</a>
-        </p>
-
-        <div class="auth-demo">
-            <p><strong>Compte de demonstration :</strong></p>
-            <p>Utilisateur : <code>demo</code></p>
-            <p>Mot de passe : <code>(n'importe quel mot de passe)</code></p>
-        </div>
+<div class="col-md-4">
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input @bind="email" type="email" class="form-control" />
     </div>
+    <div class="mb-3">
+        <label class="form-label">Mot de passe</label>
+        <input @bind="motDePasse" type="password" class="form-control" />
+    </div>
+    <button @onclick="SeConnecter" class="btn btn-primary">Se connecter</button>
+    <a href="/inscription" class="btn btn-link">Creer un compte</a>
+    @if (!string.IsNullOrEmpty(erreur))
+    {
+        <div class="alert alert-danger mt-2">@erreur</div>
+    }
 </div>
 
 @code {
-    private string nomUtilisateur = "";
-    private string motDePasse = "";
-    private string? erreur;
-    private bool enChargement;
+    private string email = "", motDePasse = "", erreur = "";
 
     private async Task SeConnecter()
     {
-        erreur = null;
-        enChargement = true;
-
-        if (string.IsNullOrWhiteSpace(nomUtilisateur) || string.IsNullOrWhiteSpace(motDePasse))
-        {
-            erreur = "Veuillez remplir tous les champs.";
-            enChargement = false;
-            return;
-        }
-
-        // Note pedagogique :
-        // Dans une vraie app, on appellerait l'API avec HttpClient :
-        // var response = await Http.PostAsJsonAsync("api/auth/connexion", new { nomUtilisateur, motDePasse });
-        // Puis on stockerait le token JWT dans le localStorage
-
-        await Task.Delay(500); // Simuler un appel reseau
-
-        // Simulation de connexion reussie
-        erreur = null;
-        enChargement = false;
-
-        // En production : stocker le token et rediriger
-        // Navigation.NavigateTo("/");
+        var response = await Http.PostAsJsonAsync("api/auth/connexion", new { email, motDePasse });
+        if (response.IsSuccessStatusCode) Navigation.NavigateTo("/taches");
+        else erreur = "Identifiants invalides";
     }
 }
