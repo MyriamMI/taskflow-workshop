@@ -1,0 +1,21 @@
+﻿<span class="badge @CssClass">@Icone @Statut</span>
+
+@code {
+    [Parameter] public string Statut { get; set; } = "A faire";
+
+    private string CssClass => Statut switch
+    {
+        "Terminee" => "bg-success",
+        "En cours" => "bg-primary",
+        "Annulee" => "bg-dark",
+        _ => "bg-secondary"
+    };
+
+    private string Icone => Statut switch
+    {
+        "Terminee" => "✓",
+        "En cours" => "▶",
+        "Annulee" => "✗",
+        _ => "○"
+    };
+}

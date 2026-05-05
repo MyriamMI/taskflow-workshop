@@ -1,0 +1,14 @@
+﻿<div class="input-group mb-3">
+    <input class="form-control" placeholder="Rechercher..."
+           @bind="terme" @bind:event="oninput" @bind:after="Rechercher" />
+    <button class="btn btn-outline-secondary" @onclick="Effacer">Effacer</button>
+</div>
+
+@code {
+    private string terme = string.Empty;
+
+    [Parameter] public EventCallback<string> OnRecherche { get; set; }
+
+    private async Task Rechercher() => await OnRecherche.InvokeAsync(terme);
+    private async Task Effacer() { terme = ""; await OnRecherche.InvokeAsync(""); }
+}

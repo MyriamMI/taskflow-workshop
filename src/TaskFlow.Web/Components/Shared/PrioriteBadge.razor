@@ -1,0 +1,14 @@
+﻿<span class="badge @CssClass">@Priorite</span>
+
+@code {
+    [Parameter] public string Priorite { get; set; } = "Moyenne";
+
+    private string CssClass => Priorite switch
+    {
+        "Critique" => "bg-danger",
+        "Haute" => "bg-warning text-dark",
+        "Moyenne" => "bg-info",
+        "Basse" => "bg-secondary",
+        _ => "bg-secondary"
+    };
+}

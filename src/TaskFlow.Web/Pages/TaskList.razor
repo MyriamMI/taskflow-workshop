@@ -1,0 +1,34 @@
+﻿@page "/taches"
+@rendermode InteractiveServer
+
+<h2>Mes Taches</h2>
+
+<SearchBar OnRecherche="Filtrer" />
+
+@foreach (var t in tachesFiltrees)
+{
+    <TaskCard Titre="@t.Titre" Priorite="@t.Priorite" Statut="@t.Statut"
+              OnSupprimer="() => Supprimer(t)" />
+}
+
+@code {
+    private record TacheVm(string Titre, string Priorite, string Statut);
+
+    private List<TacheVm> taches = new()
+    {
+        new("Configurer le projet", "Haute", "Terminee"),
+        new("Creer les composants", "Critique", "En cours"),
+        new("Ecrire les tests", "Moyenne", "A faire")
+    };
+
+    private List<TacheVm> tachesFiltrees = new();
+
+    protected override void OnInitialized() => tachesFiltrees = taches.ToList();
+
+    private void Filtrer(string terme) =>
+        tachesFiltrees = string.IsNullOrEmpty(terme)
+            ? taches.ToList()
+            : taches.Where(t => t.Titre.Contains(terme, StringComparison.OrdinalIgnoreCase)).ToList();
+
+    private void Supprimer(TacheVm t) { taches.Remove(t); tachesFiltrees.Remove(t); }
+}
