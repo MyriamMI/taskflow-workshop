@@ -9,7 +9,7 @@ namespace TaskFlow.Services
     /// <summary>
     /// Service de gestion des tâches (CRUD + recherche + statistiques)
     /// </summary>
-    public class GestionnaireTaches
+    public class TacheServiceTaches
     {
         private readonly List<Tache> _taches;
         private int _prochainId;
@@ -17,7 +17,7 @@ namespace TaskFlow.Services
         /// <summary>
         /// Constructeur
         /// </summary>
-        public GestionnaireTaches()
+        public TacheServiceTaches()
         {
             _taches = new List<Tache>();
             _prochainId = 1;

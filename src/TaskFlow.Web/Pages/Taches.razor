@@ -1,139 +1,26 @@
 @page "/taches"
 @rendermode InteractiveServer
-@inject GestionnaireTaches Gestionnaire
+@inject ITacheService TacheService
 
-<PageTitle>TaskFlow Pro - Taches</PageTitle>
+<h2>Mes Taches</h2>
 
-<h1>Gestion des Taches</h1>
+<SearchBar OnRecherche="Filtrer" />
 
-@* Module 4 : Utilisation de composants reutilisables *@
-<SearchBar Recherche="@rechercheTexte" RechercheChanged="@(v => { rechercheTexte = v; })"
-           Statut="@filtreStatut" StatutChanged="@(v => { filtreStatut = v; })"
-           Priorite="@filtrePriorite" PrioriteChanged="@(v => { filtrePriorite = v; })" />
-
-<div class="view-toggle">
-    <button class="btn-toggle @(vueGrille ? "active" : "")" @onclick="() => vueGrille = true">Grille</button>
-    <button class="btn-toggle @(!vueGrille ? "active" : "")" @onclick="() => vueGrille = false">Table</button>
-    <span class="task-count ms-1">@tachesFiltrees.Count tache(s)</span>
-</div>
-
-@if (vueGrille)
+@foreach (var t in tachesFiltrees)
 {
-    @* Vue grille avec composant TaskList reutilisable *@
-    <TaskList Taches="tachesFiltrees"
-              OnTerminer="TerminerTache"
-              OnReouvrir="ReouvrirTache"
-              OnSupprimer="SupprimerTache" />
-}
-else
-{
-    @* Vue table classique avec composants StatutBadge et PrioriteBadge *@
-    @if (!tachesFiltrees.Any())
-    {
-        <div class="alert alert-info mt-3">Aucune tache ne correspond aux criteres.</div>
-    }
-    else
-    {
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th>ID</th>
-                        <th>Statut</th>
-                        <th>Titre</th>
-                        <th>Priorite</th>
-                        <th>Categorie</th>
-                        <th>Echeance</th>
-                        <th>Tags</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach (var tache in tachesFiltrees)
-                    {
-                        <tr class="@GetRowCss(tache)">
-                            <td>@tache.Id</td>
-                            <td><StatutBadge Tache="tache" /></td>
-                            <td>
-                                <strong>@tache.Titre</strong>
-                                @if (!string.IsNullOrEmpty(tache.Description))
-                                {
-                                    <br /><small class="text-muted">@tache.Description</small>
-                                }
-                            </td>
-                            <td><PrioriteBadge Priorite="tache.Priorite" /></td>
-                            <td>@(tache.Categorie?.Nom ?? "-")</td>
-                            <td>@(tache.DateEcheance?.ToString("dd/MM/yyyy") ?? "-")</td>
-                            <td>
-                                @foreach (var tag in tache.Tags)
-                                {
-                                    <span class="badge bg-light text-dark me-1">#@tag.Nom</span>
-                                }
-                            </td>
-                            <td>
-                                @if (!tache.EstTerminee)
-                                {
-                                    <button class="btn btn-sm btn-success" @onclick="() => TerminerTache(tache.Id)">Terminer</button>
-                                }
-                                else
-                                {
-                                    <button class="btn btn-sm btn-outline-secondary" @onclick="() => ReouvrirTache(tache.Id)">Reouvrir</button>
-                                }
-                                <button class="btn btn-sm btn-outline-danger ms-1" @onclick="() => SupprimerTache(tache.Id)">Suppr.</button>
-                            </td>
-                        </tr>
-                    }
-                </tbody>
-            </table>
-        </div>
-    }
+    <TaskCard Titre="@t.Titre" Priorite="@t.Priorite" Statut="@t.Statut"
+              OnSupprimer="() => Supprimer(t.Id)"
+                 OnModifier='() => Navigation.NavigateTo($"/modifier/{t.Id}")' />
 }
 
 @code {
-    private string rechercheTexte = "";
-    private string filtreStatut = "tous";
-    private string filtrePriorite = "";
-    private bool vueGrille = true;
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+    private List<TacheModel> tachesFiltrees = new();
 
-    private List<Tache> tachesFiltrees => FiltrerTaches();
+    protected override void OnInitialized() => tachesFiltrees = TacheService.ObtenirTout();
 
-    private List<Tache> FiltrerTaches()
-    {
-        var taches = Gestionnaire.ObtenirToutesLesTaches();
+    private void Filtrer(string terme) =>
+        tachesFiltrees = string.IsNullOrEmpty(terme) ? TacheService.ObtenirTout() : TacheService.Rechercher(terme);
 
-        if (!string.IsNullOrWhiteSpace(rechercheTexte))
-        {
-            taches = taches.Where(t =>
-                t.Titre.Contains(rechercheTexte, StringComparison.OrdinalIgnoreCase) ||
-                (t.Description?.Contains(rechercheTexte, StringComparison.OrdinalIgnoreCase) ?? false)
-            ).ToList();
-        }
-
-        taches = filtreStatut switch
-        {
-            "encours" => taches.Where(t => !t.EstTerminee).ToList(),
-            "terminees" => taches.Where(t => t.EstTerminee).ToList(),
-            "retard" => taches.Where(t => t.EstEnRetard).ToList(),
-            _ => taches
-        };
-
-        if (!string.IsNullOrEmpty(filtrePriorite) && Enum.TryParse<PrioriteEnum>(filtrePriorite, out var priorite))
-        {
-            taches = taches.Where(t => t.Priorite == priorite).ToList();
-        }
-
-        return taches.OrderByDescending(t => t.Priorite).ThenBy(t => t.DateEcheance).ToList();
-    }
-
-    private void TerminerTache(int id) => Gestionnaire.TerminerTache(id);
-    private void ReouvrirTache(int id) => Gestionnaire.ReouvrirTache(id);
-    private void SupprimerTache(int id) => Gestionnaire.SupprimerTache(id);
-
-    private string GetRowCss(Tache tache)
-    {
-        if (tache.EstTerminee) return "table-success opacity-75";
-        if (tache.EstEnRetard) return "table-danger";
-        if (tache.EstProche) return "table-warning";
-        return "";
-    }
+    private void Supprimer(int id) { TacheService.Supprimer(id); tachesFiltrees = TacheService.ObtenirTout(); }
 }

@@ -1,7 +1,7 @@
 @page "/taches/ajouter"
 @page "/taches/modifier/{Id:int}"
 @rendermode InteractiveServer
-@inject GestionnaireTaches Gestionnaire
+@inject TacheServiceTaches TacheService
 @inject NavigationManager Navigation
 
 <PageTitle>TaskFlow Pro - @(estModification ? "Modifier" : "Ajouter") une tache</PageTitle>
@@ -92,7 +92,7 @@
     {
         if (estModification)
         {
-            var existante = Gestionnaire.ObtenirTacheParId(Id);
+            var existante = TacheService.ObtenirTacheParId(Id);
             if (existante != null)
             {
                 tache = new Tache
@@ -137,12 +137,12 @@
 
         if (estModification)
         {
-            Gestionnaire.MettreAJourTache(tache);
+            TacheService.MettreAJourTache(tache);
             messageSucces = $"Tache '{tache.Titre}' mise a jour avec succes !";
         }
         else
         {
-            Gestionnaire.AjouterTache(tache);
+            TacheService.AjouterTache(tache);
             messageSucces = $"Tache '{tache.Titre}' ajoutee avec succes !";
             // Reinitialiser le formulaire
             tache = new Tache();

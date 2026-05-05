@@ -18,7 +18,7 @@ namespace TaskFlow.ConsoleApp
     /// </summary>
     class Program
     {
-        private static readonly GestionnaireTaches gestionnaire = new GestionnaireTaches();
+        private static readonly TacheServiceTaches TacheService = new TacheServiceTaches();
         private static readonly ExportService exportService = new ExportService();
 
         static void Main(string[] args)
@@ -118,9 +118,9 @@ namespace TaskFlow.ConsoleApp
             Console.WriteLine("  0️⃣  Quitter\n");
 
             // Afficher statistiques rapides
-            int total = gestionnaire.CompterTaches();
-            int enCours = gestionnaire.CompterTachesEnCours();
-            int terminees = gestionnaire.CompterTachesTerminees();
+            int total = TacheService.CompterTaches();
+            int enCours = TacheService.CompterTachesEnCours();
+            int terminees = TacheService.CompterTachesTerminees();
 
             Console.ForegroundColor = ConsoleColor.DarkGray;
             Console.WriteLine($"📊 {total} tâche(s) | ⏳ {enCours} en cours | ✅ {terminees} terminée(s)");
@@ -179,7 +179,7 @@ namespace TaskFlow.ConsoleApp
         {
             AfficherTitre("Liste des tâches");
 
-            var taches = gestionnaire.ObtenirToutesLesTaches();
+            var taches = TacheService.ObtenirToutesLesTaches();
 
             if (taches.Count == 0)
             {
@@ -315,7 +315,7 @@ namespace TaskFlow.ConsoleApp
             }
 
             // Ajouter la tâche
-            gestionnaire.AjouterTache(tache);
+            TacheService.AjouterTache(tache);
             AfficherSucces($"Tâche '{tache.Titre}' ajoutée avec l'ID {tache.Id}.");
         }
 
@@ -324,7 +324,7 @@ namespace TaskFlow.ConsoleApp
             AfficherTitre("Modifier une tâche");
 
             int id = DemanderIdTache();
-            var tache = gestionnaire.ObtenirTacheParId(id);
+            var tache = TacheService.ObtenirTacheParId(id);
 
             if (tache == null)
             {
@@ -351,7 +351,7 @@ namespace TaskFlow.ConsoleApp
             if (!string.IsNullOrWhiteSpace(nouvelleDesc))
                 tache.Description = nouvelleDesc;
 
-            gestionnaire.MettreAJourTache(tache);
+            TacheService.MettreAJourTache(tache);
             AfficherSucces("Tâche mise à jour avec succès.");
         }
 
@@ -360,7 +360,7 @@ namespace TaskFlow.ConsoleApp
             AfficherTitre("Supprimer une tâche");
 
             int id = DemanderIdTache();
-            var tache = gestionnaire.ObtenirTacheParId(id);
+            var tache = TacheService.ObtenirTacheParId(id);
 
             if (tache == null)
             {
@@ -371,7 +371,7 @@ namespace TaskFlow.ConsoleApp
             Console.WriteLine($"\n⚠️  Êtes-vous sûr de vouloir supprimer la tâche '{tache.Titre}' ?");
             if (DemanderConfirmation())
             {
-                gestionnaire.SupprimerTache(id);
+                TacheService.SupprimerTache(id);
                 AfficherSucces("Tâche supprimée avec succès.");
             }
             else
@@ -385,7 +385,7 @@ namespace TaskFlow.ConsoleApp
             AfficherTitre("Marquer une tâche comme terminée");
 
             int id = DemanderIdTache();
-            var tache = gestionnaire.ObtenirTacheParId(id);
+            var tache = TacheService.ObtenirTacheParId(id);
 
             if (tache == null)
             {
@@ -399,13 +399,13 @@ namespace TaskFlow.ConsoleApp
                 Console.WriteLine("\nVoulez-vous la réouvrir ?");
                 if (DemanderConfirmation())
                 {
-                    gestionnaire.ReouvrirTache(id);
+                    TacheService.ReouvrirTache(id);
                     AfficherSucces("Tâche réouverte avec succès.");
                 }
             }
             else
             {
-                gestionnaire.TerminerTache(id);
+                TacheService.TerminerTache(id);
                 AfficherSucces($"Tâche '{tache.Titre}' marquée comme terminée ! 🎉");
             }
         }
@@ -436,7 +436,7 @@ namespace TaskFlow.ConsoleApp
                     Console.Write("\n🔍 Rechercher : ");
                     Console.ResetColor();
                     string? recherche = Console.ReadLine();
-                    resultats = gestionnaire.RechercherParTitre(recherche ?? "");
+                    resultats = TacheService.RechercherParTitre(recherche ?? "");
                     break;
 
                 case 2:
@@ -444,7 +444,7 @@ namespace TaskFlow.ConsoleApp
                     Console.Write("\n🏷️  Catégorie : ");
                     Console.ResetColor();
                     string? categorie = Console.ReadLine();
-                    resultats = gestionnaire.FiltrerParCategorie(categorie ?? "");
+                    resultats = TacheService.FiltrerParCategorie(categorie ?? "");
                     break;
 
                 case 3:
@@ -454,7 +454,7 @@ namespace TaskFlow.ConsoleApp
                     Console.WriteLine("  3. Haute");
                     Console.WriteLine("  4. Critique");
                     int priorite = DemanderChoixMenu(1, 4);
-                    resultats = gestionnaire.FiltrerParPriorite((PrioriteEnum)priorite);
+                    resultats = TacheService.FiltrerParPriorite((PrioriteEnum)priorite);
                     break;
 
                 case 4:
@@ -462,15 +462,15 @@ namespace TaskFlow.ConsoleApp
                     Console.Write("\n🏷️  Tag : ");
                     Console.ResetColor();
                     string? tag = Console.ReadLine();
-                    resultats = gestionnaire.FiltrerParTag(tag ?? "");
+                    resultats = TacheService.FiltrerParTag(tag ?? "");
                     break;
 
                 case 5:
-                    resultats = gestionnaire.ObtenirTachesEnRetard();
+                    resultats = TacheService.ObtenirTachesEnRetard();
                     break;
 
                 case 6:
-                    resultats = gestionnaire.ObtenirTachesProches();
+                    resultats = TacheService.ObtenirTachesProches();
                     break;
 
                 default:
@@ -500,10 +500,10 @@ namespace TaskFlow.ConsoleApp
         {
             AfficherTitre("Statistiques");
 
-            int total = gestionnaire.CompterTaches();
-            int enCours = gestionnaire.CompterTachesEnCours();
-            int terminees = gestionnaire.CompterTachesTerminees();
-            double pourcentage = gestionnaire.CalculerPourcentageTerminees();
+            int total = TacheService.CompterTaches();
+            int enCours = TacheService.CompterTachesEnCours();
+            int terminees = TacheService.CompterTachesTerminees();
+            double pourcentage = TacheService.CalculerPourcentageTerminees();
 
             Console.WriteLine("📊 STATISTIQUES GLOBALES\n");
             Console.WriteLine($"Total de tâches : {total}");
@@ -523,7 +523,7 @@ namespace TaskFlow.ConsoleApp
 
             // Répartition par priorité
             Console.WriteLine("\n📈 RÉPARTITION PAR PRIORITÉ\n");
-            var parPriorite = gestionnaire.ObtenirRepartitionParPriorite();
+            var parPriorite = TacheService.ObtenirRepartitionParPriorite();
             foreach (var kvp in parPriorite.OrderByDescending(k => k.Key))
             {
                 string emoji = kvp.Key switch
@@ -538,7 +538,7 @@ namespace TaskFlow.ConsoleApp
             }
 
             // Répartition par catégorie
-            var parCategorie = gestionnaire.ObtenirRepartitionParCategorie();
+            var parCategorie = TacheService.ObtenirRepartitionParCategorie();
             if (parCategorie.Any())
             {
                 Console.WriteLine("\n📂 RÉPARTITION PAR CATÉGORIE\n");
@@ -549,7 +549,7 @@ namespace TaskFlow.ConsoleApp
             }
 
             // Tags populaires
-            var tags = gestionnaire.ObtenirTagsAvecFrequence();
+            var tags = TacheService.ObtenirTagsAvecFrequence();
             if (tags.Any())
             {
                 Console.WriteLine("\n🔖 TAGS LES PLUS UTILISÉS\n");
@@ -560,8 +560,8 @@ namespace TaskFlow.ConsoleApp
             }
 
             // Alertes
-            var enRetard = gestionnaire.ObtenirTachesEnRetard();
-            var proches = gestionnaire.ObtenirTachesProches();
+            var enRetard = TacheService.ObtenirTachesEnRetard();
+            var proches = TacheService.ObtenirTachesProches();
 
             if (enRetard.Any())
             {
@@ -604,7 +604,7 @@ namespace TaskFlow.ConsoleApp
                 return;
             }
 
-            var taches = gestionnaire.ObtenirToutesLesTaches();
+            var taches = TacheService.ObtenirToutesLesTaches();
 
             try
             {
@@ -719,7 +719,7 @@ namespace TaskFlow.ConsoleApp
         static void InitialiserDonneesDemonstration()
         {
             // Ajout de quelques tâches de démonstration
-            gestionnaire.AjouterTache(new Tache("Apprendre Blazor")
+            TacheService.AjouterTache(new Tache("Apprendre Blazor")
             {
                 Description = "Suivre le workshop Blazor Full Stack",
                 Priorite = PrioriteEnum.Haute,
@@ -728,7 +728,7 @@ namespace TaskFlow.ConsoleApp
                 Tags = new List<Tag> { new Tag("développement"), new Tag("web") }
             });
 
-            gestionnaire.AjouterTache(new Tache("Réviser C#")
+            TacheService.AjouterTache(new Tache("Réviser C#")
             {
                 Description = "Revoir les concepts POO et LINQ",
                 Priorite = PrioriteEnum.Moyenne,
@@ -737,7 +737,7 @@ namespace TaskFlow.ConsoleApp
                 Tags = new List<Tag> { new Tag("développement") }
             });
 
-            gestionnaire.AjouterTache(new Tache("Projet fil rouge")
+            TacheService.AjouterTache(new Tache("Projet fil rouge")
             {
                 Description = "Commencer le projet TaskFlow",
                 Priorite = PrioriteEnum.Critique,
@@ -746,7 +746,7 @@ namespace TaskFlow.ConsoleApp
                 Tags = new List<Tag> { new Tag("projet"), new Tag("important") }
             });
 
-            var tache4 = gestionnaire.AjouterTache(new Tache("Lire documentation .NET")
+            var tache4 = TacheService.AjouterTache(new Tache("Lire documentation .NET")
             {
                 Description = "Documentation officielle Microsoft",
                 Priorite = PrioriteEnum.Basse,
@@ -755,7 +755,7 @@ namespace TaskFlow.ConsoleApp
             });
 
             // Marquer une tâche comme terminée
-            gestionnaire.TerminerTache(tache4.Id);
+            TacheService.TerminerTache(tache4.Id);
         }
 
         #endregion

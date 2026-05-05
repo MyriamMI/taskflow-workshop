@@ -1,6 +1,6 @@
 @page "/statistiques"
 @rendermode InteractiveServer
-@inject GestionnaireTaches Gestionnaire
+@inject TacheServiceTaches TacheService
 
 <PageTitle>TaskFlow Pro - Statistiques</PageTitle>
 
@@ -131,14 +131,14 @@
 
     protected override void OnInitialized()
     {
-        total = Gestionnaire.CompterTaches();
-        enCours = Gestionnaire.CompterTachesEnCours();
-        terminees = Gestionnaire.CompterTachesTerminees();
-        enRetard = Gestionnaire.ObtenirTachesEnRetard().Count;
-        pourcentage = Gestionnaire.CalculerPourcentageTerminees();
-        repartitionPriorite = Gestionnaire.ObtenirRepartitionParPriorite();
-        repartitionCategorie = Gestionnaire.ObtenirRepartitionParCategorie();
-        tagsFrequence = Gestionnaire.ObtenirTagsAvecFrequence();
+        total = TacheService.CompterTaches();
+        enCours = TacheService.CompterTachesEnCours();
+        terminees = TacheService.CompterTachesTerminees();
+        enRetard = TacheService.ObtenirTachesEnRetard().Count;
+        pourcentage = TacheService.CalculerPourcentageTerminees();
+        repartitionPriorite = TacheService.ObtenirRepartitionParPriorite();
+        repartitionCategorie = TacheService.ObtenirRepartitionParCategorie();
+        tagsFrequence = TacheService.ObtenirTagsAvecFrequence();
     }
 
     private string GetPrioriteCss(PrioriteEnum priorite) => priorite switch

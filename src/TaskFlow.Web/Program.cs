@@ -1,4 +1,5 @@
 using TaskFlow.Services;
+using TaskFlow.Web.Services;
 
 namespace TaskFlow.Web
 {
@@ -16,8 +17,8 @@ namespace TaskFlow.Web
                 .AddInteractiveServerComponents();
 
             // Enregistrer nos services métier
-            builder.Services.AddSingleton<GestionnaireTaches>();
-            builder.Services.AddSingleton<ExportService>();
+            builder.Services.AddSingleton<ITacheService, TacheServiceMemoire>();
+            builder.Services.AddTransient<IExportService, ExportServiceJson>();
 
             var app = builder.Build();
 
