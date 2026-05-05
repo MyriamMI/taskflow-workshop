@@ -1,158 +1,66 @@
-@page "/taches/ajouter"
-@page "/taches/modifier/{Id:int}"
+@page "/creer"
+@page "/modifier/{Id:int}"
 @rendermode InteractiveServer
-@inject ITacheService Gestionnaire
+@inject ITacheService TacheService
 @inject NavigationManager Navigation
 
-<PageTitle>TaskFlow Pro - @(estModification ? "Modifier" : "Ajouter") une tache</PageTitle>
+<h2>@(Id == 0 ? "Nouvelle Tache" : $"Modifier la tache #{Id}")</h2>
 
-<h1>@(estModification ? "Modifier" : "Ajouter") une tache</h1>
+<EditForm Model="tache" OnValidSubmit="Sauvegarder" FormName="tacheForm">
+    <DataAnnotationsValidator />
+    <ValidationSummary class="text-danger" />
 
-<div class="form-container">
-    @* EditForm avec DataAnnotations pour la validation *@
-    <EditForm Model="tache" OnValidSubmit="Enregistrer" FormName="tacheForm">
-        <DataAnnotationsValidator />
-        <ValidationSummary class="validation-summary" />
+    <div class="mb-3">
+        <label class="form-label">Titre</label>
+        <InputText @bind-Value="tache.Titre" class="form-control" />
+        <ValidationMessage For="() => tache.Titre" />
+    </div>
 
-        <div class="form-group">
-            <label for="titre">Titre *</label>
-            <InputText id="titre" @bind-Value="tache.Titre" class="form-control" placeholder="Titre de la tache" />
-            <ValidationMessage For="() => tache.Titre" class="validation-message" />
-        </div>
+    <div class="mb-3">
+        <label class="form-label">Description</label>
+        <InputTextArea @bind-Value="tache.Description" class="form-control" rows="3" />
+    </div>
 
-        <div class="form-group">
-            <label for="description">Description</label>
-            <InputTextArea id="description" @bind-Value="tache.Description" class="form-control" rows="3"
-                           placeholder="Description detaillee (optionnelle)" />
-            <ValidationMessage For="() => tache.Description" class="validation-message" />
-        </div>
+    <div class="mb-3">
+        <label class="form-label">Priorite</label>
+        <InputSelect @bind-Value="tache.Priorite" class="form-select">
+            <option value="Basse">Basse</option>
+            <option value="Moyenne">Moyenne</option>
+            <option value="Haute">Haute</option>
+            <option value="Critique">Critique</option>
+        </InputSelect>
+    </div>
 
-        <div class="form-row">
-            <div class="form-group">
-                <label for="priorite">Priorite</label>
-                <InputSelect id="priorite" @bind-Value="tache.Priorite" class="form-select">
-                    @foreach (var p in Enum.GetValues<PrioriteEnum>())
-                    {
-                        <option value="@p">@p</option>
-                    }
-                </InputSelect>
-            </div>
+    <div class="mb-3">
+        <label class="form-label">Statut</label>
+        <InputSelect @bind-Value="tache.Statut" class="form-select">
+            <option value="A faire">A faire</option>
+            <option value="En cours">En cours</option>
+            <option value="Terminee">Terminee</option>
+            <option value="Annulee">Annulee</option>
+        </InputSelect>
+    </div>
 
-            <div class="form-group">
-                <label for="echeance">Date d'echeance</label>
-                <InputDate id="echeance" @bind-Value="tache.DateEcheance" class="form-control" />
-            </div>
-        </div>
-
-        <div class="form-group">
-            <label for="categorie">Categorie</label>
-            <InputText id="categorie" @bind-Value="categorieNom" class="form-control"
-                       placeholder="Ex: Travail, Personnel, Formation" />
-        </div>
-
-        <div class="form-group">
-            <label for="tags">Tags (separes par des virgules)</label>
-            <InputText id="tags" @bind-Value="tagsTexte" class="form-control"
-                       placeholder="Ex: urgent, web, projet" />
-        </div>
-
-        <div class="form-group">
-            <label for="notes">Notes</label>
-            <InputTextArea id="notes" @bind-Value="tache.Notes" class="form-control" rows="2"
-                           placeholder="Notes additionnelles" />
-        </div>
-
-        <div class="form-actions">
-            <button type="submit" class="btn btn-success">
-                @(estModification ? "Mettre a jour" : "Ajouter la tache")
-            </button>
-            <button type="button" class="btn btn-outline-secondary" @onclick="Annuler">
-                Annuler
-            </button>
-        </div>
-    </EditForm>
-</div>
-
-@if (messageSucces != null)
-{
-    <div class="alert alert-success mt-3">@messageSucces</div>
-}
+    <button type="submit" class="btn btn-primary">Sauvegarder</button>
+    <a href="/taches" class="btn btn-secondary">Annuler</a>
+</EditForm>
 
 @code {
-    [Parameter]
-    public int Id { get; set; }
+    [Parameter] public int Id { get; set; }
+    private TacheModel tache = new();
 
-    private Tache tache = new();
-    private string categorieNom = "";
-    private string tagsTexte = "";
-    private bool estModification => Id > 0;
-    private string? messageSucces;
-
-    protected override void OnParametersSet()
+    protected override void OnInitialized()
     {
-        if (estModification)
-        {
-            var existante = Gestionnaire.ObtenirTacheParId(Id);
-            if (existante != null)
-            {
-                tache = new Tache
-                {
-                    Id = existante.Id,
-                    Titre = existante.Titre,
-                    Description = existante.Description,
-                    Priorite = existante.Priorite,
-                    DateEcheance = existante.DateEcheance,
-                    Categorie = existante.Categorie,
-                    Tags = new List<Tag>(existante.Tags),
-                    Notes = existante.Notes
-                };
-                categorieNom = existante.Categorie?.Nom ?? "";
-                tagsTexte = string.Join(", ", existante.Tags.Select(t => t.Nom));
-            }
-            else
-            {
-                Navigation.NavigateTo("/taches");
-            }
-        }
+        if (Id != 0)
+            tache = TacheService.ObtenirParId(Id) ?? new();
     }
 
-    private void Enregistrer()
+    private void Sauvegarder()
     {
-        // Appliquer la categorie
-        if (!string.IsNullOrWhiteSpace(categorieNom))
-        {
-            tache.Categorie = new Categorie(categorieNom.Trim());
-        }
-
-        // Appliquer les tags
-        tache.Tags = new List<Tag>();
-        if (!string.IsNullOrWhiteSpace(tagsTexte))
-        {
-            var noms = tagsTexte.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            foreach (var nom in noms)
-            {
-                tache.Tags.Add(new Tag(nom));
-            }
-        }
-
-        if (estModification)
-        {
-            Gestionnaire.MettreAJourTache(tache);
-            messageSucces = $"Tache '{tache.Titre}' mise a jour avec succes !";
-        }
+        if (Id == 0)
+            TacheService.Ajouter(tache);
         else
-        {
-            Gestionnaire.AjouterTache(tache);
-            messageSucces = $"Tache '{tache.Titre}' ajoutee avec succes !";
-            // Reinitialiser le formulaire
-            tache = new Tache();
-            categorieNom = "";
-            tagsTexte = "";
-        }
-    }
-
-    private void Annuler()
-    {
+            TacheService.Modifier(tache);
         Navigation.NavigateTo("/taches");
     }
 }
