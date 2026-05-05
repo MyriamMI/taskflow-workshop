@@ -1,64 +1,56 @@
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using TaskFlow.API.Services;
 using TaskFlow.Data;
-using TaskFlow.Services.Interfaces;
 
-namespace TaskFlow.API
-{
-    /// <summary>
-    /// Point d'entree de l'API REST TaskFlow
-    /// Module 8 : API REST avec ASP.NET Core
-    /// </summary>
-    public class Program
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddEndpointsApiExplorer();
+builder.Services.AddSwaggerGen();
+
+builder.Services.AddDbContext<TaskFlowDbContext>(options =>
+    options.UseSqlite("Data Source=taskflow-api.db"));
+
+builder.Services.AddCors(options =>
+    options.AddPolicy("AllowBlazor", policy =>
+        policy.WithOrigins("https://localhost:5001")
+              .AllowAnyHeader()
+              .AllowAnyMethod()));
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
     {
-        public static void Main(string[] args)
+        options.TokenValidationParameters = new TokenValidationParameters
         {
-            var builder = WebApplication.CreateBuilder(args);
+            ValidateIssuer = true,
+            ValidateAudience = true,
+            ValidateLifetime = true,
+            ValidateIssuerSigningKey = true,
+            ValidIssuer = builder.Configuration["Jwt:Issuer"],
+            ValidAudience = builder.Configuration["Jwt:Audience"],
+            IssuerSigningKey = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!))
+        };
+    });
 
-            // Ajouter les services
-            builder.Services.AddControllers();
-            builder.Services.AddEndpointsApiExplorer();
-            builder.Services.AddSwaggerGen();
+builder.Services.AddSingleton<AuthService>();
 
-            // Entity Framework Core avec SQLite
-            builder.Services.AddDbContext<TaskFlowDbContext>(options =>
-                options.UseSqlite("Data Source=taskflow-api.db"));
+var app = builder.Build();
 
-            // Injection de dependances
-            builder.Services.AddScoped<ITacheService, TacheServiceEF>();
+app.UseSwagger();
+app.UseSwaggerUI();
+app.UseCors("AllowBlazor");
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
 
-            // CORS pour permettre les appels depuis le frontend Blazor
-            builder.Services.AddCors(options =>
-            {
-                options.AddPolicy("AllowBlazor", policy =>
-                {
-                    policy.WithOrigins("https://localhost:5001", "http://localhost:5000")
-                          .AllowAnyHeader()
-                          .AllowAnyMethod();
-                });
-            });
-
-            var app = builder.Build();
-
-            // Creer la base de donnees
-            using (var scope = app.Services.CreateScope())
-            {
-                var db = scope.ServiceProvider.GetRequiredService<TaskFlowDbContext>();
-                db.Database.EnsureCreated();
-            }
-
-            // Swagger en developpement
-            if (app.Environment.IsDevelopment())
-            {
-                app.UseSwagger();
-                app.UseSwaggerUI();
-            }
-
-            app.UseHttpsRedirection();
-            app.UseCors("AllowBlazor");
-            app.UseAuthorization();
-            app.MapControllers();
-
-            app.Run();
-        }
-    }
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<TaskFlowDbContext>();
+    db.Database.EnsureCreated();
 }
+
+app.Run();

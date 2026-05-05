@@ -1,0 +1,34 @@
+﻿@page "/connexion"
+@rendermode InteractiveServer
+@inject HttpClient Http
+@inject NavigationManager Navigation
+
+<h2>Connexion</h2>
+
+<div class="col-md-4">
+    <div class="mb-3">
+        <label class="form-label">Email</label>
+        <input @bind="email" type="email" class="form-control" />
+    </div>
+    <div class="mb-3">
+        <label class="form-label">Mot de passe</label>
+        <input @bind="motDePasse" type="password" class="form-control" />
+    </div>
+    <button @onclick="SeConnecter" class="btn btn-primary">Se connecter</button>
+    <a href="/inscription" class="btn btn-link">Creer un compte</a>
+    @if (!string.IsNullOrEmpty(erreur))
+    {
+        <div class="alert alert-danger mt-2">@erreur</div>
+    }
+</div>
+
+@code {
+    private string email = "", motDePasse = "", erreur = "";
+
+    private async Task SeConnecter()
+    {
+        var response = await Http.PostAsJsonAsync("api/auth/connexion", new { email, motDePasse });
+        if (response.IsSuccessStatusCode) Navigation.NavigateTo("/taches");
+        else erreur = "Identifiants invalides";
+    }
+}
