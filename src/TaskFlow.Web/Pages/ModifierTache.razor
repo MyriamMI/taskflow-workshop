@@ -1,0 +1,54 @@
+﻿@page "/modifier/{Id:int}"
+@rendermode InteractiveServer
+
+<h2>Modifier la tache #@Id</h2>
+
+@if (tache is not null)
+{
+    <EditForm Model="tache" OnValidSubmit="Sauvegarder" FormName="modifierTache">
+        <DataAnnotationsValidator />
+
+        <div class="mb-3">
+            <label class="form-label">Titre</label>
+            <InputText @bind-Value="tache.Titre" class="form-control" />
+            <ValidationMessage For="() => tache.Titre" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Statut</label>
+            <InputSelect @bind-Value="tache.Statut" class="form-select">
+                <option value="A faire">A faire</option>
+                <option value="En cours">En cours</option>
+                <option value="Terminee">Terminee</option>
+                <option value="Annulee">Annulee</option>
+            </InputSelect>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Priorite</label>
+            <InputSelect @bind-Value="tache.Priorite" class="form-select">
+                <option value="Basse">Basse</option>
+                <option value="Moyenne">Moyenne</option>
+                <option value="Haute">Haute</option>
+                <option value="Critique">Critique</option>
+            </InputSelect>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Sauvegarder</button>
+        <a href="/taches" class="btn btn-secondary">Annuler</a>
+    </EditForm>
+}
+
+@code {
+    [Parameter] public int Id { get; set; }
+    [Inject] private NavigationManager Navigation { get; set; } = default!;
+
+    private TacheModel? tache;
+
+    protected override void OnInitialized()
+    {
+        tache = new TacheModel { Id = Id, Titre = "Tache exemple", Priorite = "Haute", Statut = "En cours" };
+    }
+
+    private void Sauvegarder() => Navigation.NavigateTo("/taches");
+}
